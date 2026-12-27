@@ -5,6 +5,7 @@
  * 例: GUI.アプリ作成(), ウェブ.GET(), ボット.ボット作成()
  */
 import { ENGINE_PLUGINS } from './pluginDataEngine';
+import { catalog, signature } from './catalog';
 
 export interface PluginFuncInfo {
     name: string;
@@ -507,7 +508,7 @@ const DISCORD_FUNCTIONS: PluginFuncInfo[] = [
 // ============================================================
 // エクスポート
 // ============================================================
-export const PLUGINS: PluginInfo[] = [
+const curated: PluginInfo[] = [
     {
         pluginName: 'hajimu_gui',
         displayName: 'GUI',
@@ -543,6 +544,23 @@ export const PLUGINS: PluginInfo[] = [
     },
 ];
 
+// 公式版に存在する関数だけを提示し、手書きの用例とカテゴリは保持する。
+export const PLUGINS: PluginInfo[] = Object.entries(catalog.packages).map(([pluginName, pkg]) => {
+    const original = curated.find(p => p.pluginName === pluginName);
+    const byName = new Map(original?.functions.map(f => [f.name, f]));
+    const short = pluginName.replace(/^(hajimu_|jp_)/, '');
+    return {
+        pluginName, displayName: original?.displayName ?? short,
+        version: pkg.version, description: pkg.description,
+        commonAliases: original?.commonAliases ?? [short],
+        functions: pkg.names.map(name => byName.get(name) ?? {
+            name, category: pluginName, description: pkg.description,
+            signature: signature(name, Object.prototype.hasOwnProperty.call(pkg.functions, name) ? pkg.functions[name] : undefined)
+        })
+    };
+});
+PLUGINS.push(...curated.filter(p => !Object.prototype.hasOwnProperty.call(catalog.packages, p.pluginName)));
+
 /** プラグイン名から PluginInfo を検索 */
 export function findPluginByAlias(alias: string): PluginInfo | undefined {
     return PLUGINS.find(p => p.displayName === alias) ||
@@ -553,7 +571,7 @@ export function findPluginByAlias(alias: string): PluginInfo | undefined {
 /** 取り込む文を解析してエイリアス→プラグインのマッピングを返す */
 export function parseImports(text: string): Map<string, PluginInfo> {
     const map = new Map<string, PluginInfo>();
-    const regex = /取り込む\s*(?:\(\s*)?"([^"]+)"(?:\s*\))?\s+として\s+([\p{L}\p{N}_]+)/gu;
+    const regex = /^[\t ]*(?:取り込む|import)\s*(?:\(\s*)?"([^"\n]+)"(?:\s*\))?\s+(?:として|as)\s+([\p{L}\p{N}_]+)/gmu;
     let match;
     while ((match = regex.exec(text)) !== null) {
         const pluginName = match[1].split('/').pop()?.replace(/\.hjp$/i, '') || match[1];

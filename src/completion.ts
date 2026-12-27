@@ -19,7 +19,7 @@ export function registerCompletionProvider(context: vscode.ExtensionContext) {
                 const insideIdentifier = isInsideIdentifier(lineText, position.character);
 
                 // プラグイン関数補完: "エイリアス." のパターンを検出
-                const dotMatch = linePrefix.match(/([\p{L}_][\p{L}\p{N}_]*)\.$/u);
+                const dotMatch = linePrefix.match(/([\p{L}_][\p{L}\p{N}_]*)\.[\p{L}\p{N}_]*$/u);
                 if (dotMatch) {
                     const alias = dotMatch[1];
                     const importMap = parseImports(document.getText());
@@ -48,7 +48,7 @@ export function registerCompletionProvider(context: vscode.ExtensionContext) {
                 }
 
                 // 取り込み文の補完
-                const importMatch = linePrefix.match(/取り込む\s*"([^"]*)?$/);
+                const importMatch = linePrefix.match(/(?:取り込む|import)\s*"([^"]*)?$/);
                 if (importMatch) {
                     for (const p of PLUGINS) {
                         const item = new vscode.CompletionItem(p.pluginName, vscode.CompletionItemKind.Module);

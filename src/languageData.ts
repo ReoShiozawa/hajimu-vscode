@@ -1,3 +1,5 @@
+import { catalog, signature } from './catalog';
+
 export interface BuiltinInfo {
     name: string;
     description: string;
@@ -815,6 +817,18 @@ export const BUILTIN_FUNCTIONS: BuiltinInfo[] = [
     { name: 'CORS設定', description: 'CORSの詳細設定', signature: 'ウェブ.CORS設定(Origin?, Methods?, Headers?)', category: 'hajimu_web' },
     { name: 'レート制限設定', description: 'レートリミッタの設定', signature: 'ウェブ.レート制限設定(最大リクエスト数, ウィンドウ秒?)', category: 'hajimu_web' },
 ];
+
+// 手書きの用例にない日英別名を、実行時の関数登録表から補う。
+const documented = new Map(BUILTIN_FUNCTIONS.map(fn => [fn.name, fn]));
+for (const [name, entry] of Object.entries(catalog.builtins)) {
+    if (documented.has(name)) continue;
+    const related = entry.aliases.map(alias => documented.get(alias)).find(Boolean);
+    BUILTIN_FUNCTIONS.push({
+        name, signature: signature(name, entry),
+        description: related?.description ?? ('組み込み関数 ' + entry.aliases.join(' / ')),
+        category: related?.category ?? '組み込み'
+    });
+}
 
 export interface LanguageDataIndex {
     keywordsByName: Map<string, KeywordInfo>;

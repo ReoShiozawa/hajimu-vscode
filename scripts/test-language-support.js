@@ -1,4 +1,17 @@
 const assert = require('node:assert/strict');
+const { PLUGINS, parseImports } = require('../out/pluginData');
+const { findBuiltin } = require('../out/languageData');
+const catalog = require('../tools/api.json');
+for (const name of Object.keys(catalog.builtins)) assert.ok(findBuiltin(name), name);
+for (const [id, pkg] of Object.entries(catalog.packages)) {
+    const plugin = PLUGINS.find(p => p.pluginName === id);
+    assert.equal(plugin.version, pkg.version);
+    assert.deepEqual(plugin.functions.map(fn => fn.name), pkg.names);
+}
+for (const line of ['import "hajimu_sqlite" as DB','取り込む "hajimu_sqlite" として DB']) {
+    const db = parseImports(line).get('DB');
+    assert.equal(db.functions.find(fn=>fn.name==='query').signature, 'query(db, sql, params)');
+}
 const {
     analyzeBlocks,
     isValidImportStatement,

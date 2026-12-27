@@ -1,5 +1,9 @@
 # はじむ (Hajimu) Language Support for VS Code
 
+公式パッケージの補完は、`import "hajimu_sqlite" as DB` と `取り込む "hajimu_sqlite" として DB` の両方に対応します。`DB.` または `DB["` で候補を表示し、登録済みの関数では `query(db, sql, params)` のように引数名を確認できます。補完用の一覧は本体の `make generate-api` で生成したもので、パッケージの事前インストールは不要です。
+
+2.2.0の整形には `fmt --indent-size` に対応した本体が必要です。CLIと同じ字句比較を行います。型の表示は初期値から判別できる場合に限り、再代入後の型を保証するものではありません。
+
 本体の`--analyze`に対応した共通LSPと、条件付きブレークポイント・変数・コールスタックを表示するDAPを利用できます。最新版のはじむ本体を`hajimu.executablePath`に指定してください。LSPを無効にする場合は`hajimu.languageServer.enabled`をfalseにします。解析対象と制限は[本体の開発基盤仕様](https://github.com/ReoShiozawa/hajimu/blob/main/docs/DEVELOPMENT_FOUNDATION.md)に記載しています。
 
 **日本語プログラミング言語「はじむ」の VS Code 拡張機能**

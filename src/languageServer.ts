@@ -8,7 +8,7 @@ export async function registerLanguageServer(context: vscode.ExtensionContext): 
         command: process.execPath,
         args: [context.asAbsolutePath('tools/lsp.cjs'), executable],
         options: { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }
-    }, { documentSelector: [{ scheme: 'file', language: 'hajimu' }] });
+    }, { initializationOptions: { providesCatalog: true }, documentSelector: [{ scheme: 'file', language: 'hajimu' }] });
     context.subscriptions.push({ dispose: () => { void client.stop(); } });
     try { await client.start(); return true; }
     catch (error) { void vscode.window.showWarningMessage(`言語サーバーを開始できません: ${String(error)}`); return false; }
