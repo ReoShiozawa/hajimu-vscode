@@ -20,4 +20,7 @@ assert.throws(()=>read({...base,diagnostics:[{...base.diagnostics[0],code:'__pro
 assert.throws(()=>read({...base,diagnostics:[{...base.diagnostics[0],message:'untrusted markup'}]}));
 assert.throws(()=>read({...base,diagnostics:Array(257).fill(base.diagnostics[0])}));
 assert.throws(()=>read({...base,source_sha256:'0'.repeat(64)}));
+const unlocated={code:'AOT_TYPE',line:null,column:null,end_column:null};
+assert.deepEqual(read({...base,diagnostics:[unlocated]}).map(x=>[x.line,x.start,x.end]),[[null,null,null]]);
+assert.throws(()=>read({...base,diagnostics:[{...unlocated,column:1}]}));
 console.log('AOT diagnostics parser: passed digest, byte/UTF-16/codepoint, stale source, strict schema and bounds');
