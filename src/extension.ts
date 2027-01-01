@@ -4,6 +4,7 @@ import { registerSnippetCompletion } from './snippetCompletion';
 import { registerHoverProvider } from './hover';
 import { registerRunCommands } from './runner';
 import { registerDiagnostics } from './diagnostics';
+import { registerAotDiagnosticImport } from './aotDiagnosticImport';
 import { registerSymbolProviders } from './symbols';
 import { registerSignatureHelp } from './signatureHelp';
 import { registerCodeActions } from './codeActions';
@@ -85,6 +86,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
     // 構文エラー検知（リアルタイム診断）
     if (!languageServer) registerDiagnostics(context);
+    registerAotDiagnosticImport(context);
 
     // ドキュメントシンボル & 定義へ移動
     if (!languageServer) registerSymbolProviders(context);

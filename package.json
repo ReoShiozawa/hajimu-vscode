@@ -91,6 +91,10 @@
     ],
     "commands": [
       {
+        "command": "hajimu.importAotDiagnostics",
+        "title": "はじむ: コード生成診断票を読み込む"
+      },
+      {
         "command": "hajimu.run",
         "title": "はじむ: ファイルを実行",
         "icon": "$(play)"
@@ -569,7 +573,7 @@
   "scripts": {
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
-    "test": "npm run compile && node scripts/test-language-support.js",
+    "test": "npm run compile && node scripts/test-language-support.js && node scripts/test-aot-diagnostics.js",
     "watch": "tsc -watch -p ./",
     "lint": "eslint src --ext ts",
     "generate:plugins": "node scripts/extract-plugin-functions.js",

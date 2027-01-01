@@ -234,3 +234,17 @@ i を 0 から 10 繰り返す
 ## 📝 ライセンス
 
 MIT License - [Reo Shiozawa](https://github.com/ReoShiozawa)
+
+### コード生成診断票の読み込み（開発版）
+
+対象のはじむ原稿を開き、コマンドパレットから「はじむ: コード生成診断票を読み込む」を選択します。
+自動でコンパイラやコマンドは実行せず、利用者が選んだローカルJSONの診断だけを表示します。
+原稿を編集すると診断を消去します。
+
+診断票は `hajimu.aot.diagnostics.v1` の固定JSON形式です。
+`source_sha256` は原稿本文のUTF-8バイト列のSHA-256（BOMなし）。
+`column_encoding` は `utf8-byte` / `utf16` / `codepoint` のいずれか。
+`diagnostics` は最大256件の `{code,line,column,end_column}`（行・列は1始まり、末尾は排他）です。
+コードは AOT_TYPE / AOT_RANGE / AOT_UNSUPPORTED / AOT_BUDGET / AOT_ERROR の固定値。
+文字境界、原稿ハッシュ、容量が不正なら全体を拒否します。診断票に任意の本文や実行コマンドはありません。
+コード生成側でこの形式に変換した結果に対応します。特定のコンパイラの未公開ファイル形式を直接解釈する機能ではありません。
