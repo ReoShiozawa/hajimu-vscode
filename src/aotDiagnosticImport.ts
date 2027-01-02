@@ -43,15 +43,22 @@ export function registerAotDiagnosticImport(context: vscode.ExtensionContext) {
                     if (!Buffer.from(text, 'utf8').equals(bytes)) throw new Error('診断票がUTF-8ではありません。');
                     if (doc.isClosed || doc.version !== version) throw new Error('原稿が変更されました。再度診断票を選んでください。');
                     const parsed = parseAotDiagnostics(text, doc.getText());
-                    const diagnostics = parsed.map(d => {
+                    const diagnostics = parsed.flatMap(d => {
+                        if (d.line === null) return [];
                         const x = new vscode.Diagnostic(new vscode.Range(d.line, d.start, d.line, d.end),
                             d.message, vscode.DiagnosticSeverity.Error);
                         x.code = d.code;
                         x.source = 'はじむ AOT';
-                        return x;
+                        return [x];
                     });
                     collection.set(doc.uri, diagnostics);
-                    void vscode.window.showInformationMessage(`コード生成診断 ${diagnostics.length} 件を表示しました。`);
+                    const unlocated = parsed.length - diagnostics.length;
+                    if (unlocated) {
+                        const codes = [...new Set(parsed.filter(d => d.line === null).map(d => d.code))].join(", ");
+                        void vscode.window.showWarningMessage(`位置を特定できない診断 ${unlocated} 件 (${codes})。原稿に架空の位置は付けません。`);
+                    } else {
+                        void vscode.window.showInformationMessage(`コード生成診断 ${diagnostics.length} 件を表示しました。`);
+                    }
                 } finally { await handle.close(); }
             } catch {
                 collection.delete(doc.uri);

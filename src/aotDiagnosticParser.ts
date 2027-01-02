@@ -13,13 +13,8 @@ const messages = {
 type DiagnosticCode = keyof typeof messages;
 type Encoding = 'utf8-byte' | 'utf16' | 'codepoint';
 
-export interface ImportedDiagnostic {
-    line: number;
-    start: number;
-    end: number;
-    code: DiagnosticCode;
-    message: string;
-}
+export type ImportedDiagnostic = ({ line: number; start: number; end: number } |
+    { line: null; start: null; end: null }) & { code: DiagnosticCode; message: string };
 
 function exactKeys(value: unknown, keys: string[]): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value) &&
@@ -70,12 +65,15 @@ export function parseAotDiagnostics(report: string, source: string): ImportedDia
         if (!exactKeys(entry, ['code','line','column','end_column']) ||
             typeof entry.code !== 'string' || !Object.prototype.hasOwnProperty.call(messages, entry.code))
             throw new Error('未対応の診断コードです。');
+        const code = entry.code as DiagnosticCode;
+        // The compiler may explicitly decline to invent a source position.
+        if (entry.line === null && entry.column === null && entry.end_column === null)
+            return { line:null, start:null, end:null, code, message:messages[code] };
         const line = index(entry.line);
         if (line >= lines.length) throw new Error('行番号が範囲外です。');
         const start = columnOffset(lines[line], index(entry.column), encoding);
         const end = columnOffset(lines[line], index(entry.end_column), encoding);
         if (end < start) throw new Error('診断範囲が逆転しています。');
-        const code = entry.code as DiagnosticCode;
         return { line, start, end, code, message: messages[code] };
     });
 }
